@@ -1,0 +1,36 @@
+name: rdo
+description: "A new Flutter project." 
+publish_to: 'none' 
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.2
+ 
+dependencies:
+  flutter:
+    sdk: flutter 
+  cupertino_icons: ^1.0.8
+  intl: ^0.20.2
+  pdf: ^3.11.3
+  printing: ^5.14.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+ 
+  flutter_lints: ^5.0.0
+ 
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/logos/certare.png
+    - assets/logos/quanta.png
+    - assets/logos/governo.png
+
+  # fonts:
+  #   - family: Schyler
+  #     fonts:
+  #       - asset: fonts/Schyler-Regular.ttf
+  #       - asset: fonts/Schyler-Italic.ttf
+  #         style: italic 
