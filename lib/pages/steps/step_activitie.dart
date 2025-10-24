@@ -37,23 +37,23 @@ class StepAtividades extends StatelessWidget {
           children: [
             const Text(
               '9. Status',
-              style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16),
+              style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16, color: Color(0xFF1A237E),),
             ),
             const SizedBox(height: 4),
             ValueListenableBuilder<String>(
               valueListenable: statusNotifier,
               builder: (context, value, _) {
                 return DropdownButtonFormField<String>(
-                  value: value.isEmpty ? null : value,
+                  initialValue: value.isEmpty ? null : value,
                   decoration: const InputDecoration(
                     border: OutlineInputBorder(),
                     contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                   ),
-                  hint: const Text('Selecione'),
+                  hint: const Text('Selecione', style: TextStyle(color: Colors.grey),),
                   items: statusOptions
                       .map((status) => DropdownMenuItem(
                             value: status,
-                            child: Text(status),
+                            child: Text(status, style: TextStyle(color: Colors.black),),
                           ))
                       .toList(),
                   onChanged: (val) {

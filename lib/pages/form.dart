@@ -16,7 +16,6 @@ class FormPage extends StatefulWidget {
 
 class _FormPageState extends State<FormPage> {
   final _formKey = GlobalKey<FormState>();
-
   int _currentStep = 0;
 
   final _contratoController = TextEditingController();
@@ -28,9 +27,8 @@ class _FormPageState extends State<FormPage> {
   DateTime? _dataInicio;
   DateTime? _dataFim;
 
-  // Lista de atividades
   final List<AtividadePDF> _atividades = [];
- 
+
   final _descricaoController = TextEditingController();
   final _localizacaoController = TextEditingController();
   final _statusNotifier = ValueNotifier<String>('');
@@ -41,41 +39,34 @@ class _FormPageState extends State<FormPage> {
   final TextEditingController _maoDeObraQtdController = TextEditingController();
   final TextEditingController _equipamentoQtdController = TextEditingController();
 
-
   @override
-void dispose() {
-  // Controllers do StepCabecalho
-  _contratoController.dispose();
-  _areaController.dispose();
-  _objetoController.dispose();
-  _engenheiroController.dispose();
-  _orgaoController.dispose();
+  void dispose() {
+    _contratoController.dispose();
+    _areaController.dispose();
+    _objetoController.dispose();
+    _engenheiroController.dispose();
+    _orgaoController.dispose();
 
-  // Controllers do StepAtividades
-  _descricaoController.dispose();
-  _localizacaoController.dispose();
-  _porcentagemController.dispose();
-  _statusNotifier.dispose();
+    _descricaoController.dispose();
+    _localizacaoController.dispose();
+    _porcentagemController.dispose();
+    _statusNotifier.dispose();
 
-  // Controllers do StepLabor
-  _maoDeObraQtdController.dispose();
-  _equipamentoQtdController.dispose();
-  _maoDeObraNotifier.dispose();
-  _equipamentoNotifier.dispose();
+    _maoDeObraQtdController.dispose();
+    _equipamentoQtdController.dispose();
+    _maoDeObraNotifier.dispose();
+    _equipamentoNotifier.dispose();
 
-  super.dispose();
-}
-
+    super.dispose();
+  }
 
   void _continue() {
-  if (_currentStep < 2) {  
-    setState(() => _currentStep += 1);
-  } else {
-    _salvarFormulario();  
+    if (_currentStep < 2) {
+      setState(() => _currentStep += 1);
+    } else {
+      _salvarFormulario();
+    }
   }
-}
-
-
 
   void _cancel() {
     if (_currentStep > 0) {
@@ -112,7 +103,6 @@ void dispose() {
         _localizacaoController.text.isNotEmpty ||
         _statusNotifier.value.isNotEmpty ||
         _porcentagemController.text.isNotEmpty) {
-      // Adiciona última atividade se houver dados não salvos
       _adicionarAtividade();
     }
 
@@ -134,94 +124,159 @@ void dispose() {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Formulário RDO')),
-      body: Form(
-        key: _formKey,
-        child: Stepper(
-          currentStep: _currentStep,
-          onStepContinue: _continue,
-          onStepCancel: _cancel,
-          controlsBuilder: (context, details) {
-  final isLastStep = _currentStep == 2; // último step
-  return Padding(
-    padding: const EdgeInsets.only(top: 16),
-    child: Row(
-      children: [
-        ElevatedButton(
-          onPressed: details.onStepContinue,
-          child: Text(isLastStep ? 'Salvar' : 'Continuar'),
-        ),
-        const SizedBox(width: 8),
-        TextButton(
-          onPressed: details.onStepCancel,
-          child: Text(_currentStep == 0 ? 'Cancelar' : 'Voltar'),
-        ),
-      ],
-    ),
-  );
-},
-
-
-          steps: [
-            Step(
-              title: const Text('Cabeçalho'),
-              isActive: _currentStep >= 0,
-              content: StepCabecalho(
-                contratoController: _contratoController,
-                areaController: _areaController,
-                objetoController: _objetoController,
-                engenheiroController: _engenheiroController,
-                orgaoController: _orgaoController,
-                dataInicio: _dataInicio,
-                dataFim: _dataFim,
-                onPickInicio: (picked) => setState(() => _dataInicio = picked),
-                onPickFim: (picked) => setState(() => _dataFim = picked),
+      backgroundColor: const Color(0xFFEFEFEF),
+      appBar: AppBar(
+        title: const Text('Formulário RDO', style: TextStyle(color: Colors.white),),
+        backgroundColor: const Color(0xFF1A237E),
+        elevation: 4,
+        iconTheme: IconThemeData(color: Colors.white),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Form(
+          key: _formKey,
+          child: Theme(
+            data: Theme.of(context).copyWith(
+              colorScheme: const ColorScheme.light(
+                primary: Color(0xFF1A237E), // cor do Step ativo
+              ),
+              textTheme: const TextTheme(
+                bodyMedium: TextStyle(fontSize: 16),
               ),
             ),
-            Step(
-              title: const Text('Atividades'),
-              isActive: _currentStep >= 1,
-              content: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  StepAtividades(
-                    descricaoController: _descricaoController,
-                    localizacaoController: _localizacaoController,
-                    statusNotifier: _statusNotifier,
-                    porcentagemController: _porcentagemController,
+            child: Stepper(
+              currentStep: _currentStep,
+              onStepContinue: _continue,
+              onStepCancel: _cancel,
+              elevation: 4,
+              type: StepperType.vertical,
+              controlsBuilder: (context, details) {
+                final isLastStep = _currentStep == 2;
+                return Padding(
+                  padding: const EdgeInsets.only(top: 16),
+                  child: Row(
+                    children: [
+                      ElevatedButton(
+                        onPressed: details.onStepContinue,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF1A237E),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 24, vertical: 14),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
+                          elevation: 4,
+                        ),
+                        child: Text(
+                          isLastStep ? 'Salvar' : 'Continuar',
+                          style: const TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      TextButton(
+                        onPressed: details.onStepCancel,
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 14),
+                        ),
+                        child: Text(
+                          _currentStep == 0 ? 'Cancelar' : 'Voltar',
+                          style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                              color: Color(0xFF1A237E)),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 8),
-                  ElevatedButton.icon(
-                    onPressed: _adicionarAtividade,
-                    icon: const Icon(Icons.add),
-                    label: const Text('Adicionar Atividade'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.black, // fundo preto
-                      foregroundColor: Colors.white, // texto e ícone branco
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                );
+              },
+              steps: [
+                Step(
+                  title: const Text('Cabeçalho', style: TextStyle(color: Color(0xFF1A237E),),),
+                  isActive: _currentStep >= 0,
+                  content: Card(
+                    elevation: 4,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16)),
+                    margin: const EdgeInsets.symmetric(vertical: 8),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: StepCabecalho(
+                        contratoController: _contratoController,
+                        areaController: _areaController,
+                        objetoController: _objetoController,
+                        engenheiroController: _engenheiroController,
+                        orgaoController: _orgaoController,
+                        dataInicio: _dataInicio,
+                        dataFim: _dataFim,
+                        onPickInicio: (picked) =>
+                            setState(() => _dataInicio = picked),
+                        onPickFim: (picked) =>
+                            setState(() => _dataFim = picked),
+                      ),
                     ),
                   ),
-
-                  const SizedBox(height: 12),
-                  if (_atividades.isNotEmpty)
-                    AtividadesTable(atividades: _atividades)
-
-                ],
-              ),
+                ),
+                Step(
+                  title: const Text('Atividades', style: TextStyle(color: Color(0xFF1A237E),),),
+                  isActive: _currentStep >= 1,
+                  content: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Card(
+                        elevation: 4,
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16)),
+                        margin: const EdgeInsets.symmetric(vertical: 8),
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: StepAtividades(
+                            descricaoController: _descricaoController,
+                            localizacaoController: _localizacaoController,
+                            statusNotifier: _statusNotifier,
+                            porcentagemController: _porcentagemController,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      ElevatedButton.icon(
+                        onPressed: _adicionarAtividade,
+                        icon: const Icon(Icons.add),
+                        label: const Text('Adicionar Atividade'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.black,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 12),
+                          textStyle: const TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.bold),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13),),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      if (_atividades.isNotEmpty)
+                        AtividadesTable(atividades: _atividades)
+                    ],
+                  ),
+                ),
+                Step(
+                  title: const Text('Mão de Obra e Equipamentos', style: TextStyle(color: Color(0xFF1A237E),),),
+                  isActive: _currentStep >= 2,
+                  content: Card(
+                    elevation: 4,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16)),
+                    margin: const EdgeInsets.symmetric(vertical: 8),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: StepLabor(),
+                    ),
+                  ),
+                ),
+              ],
             ),
-
-           Step(
-  title: const Text('Labor'),
-  isActive: _currentStep >= 2,
-  content: StepLabor( 
-  ),
-),
-
-
-
-
-          ],
+          ),
         ),
       ),
     );

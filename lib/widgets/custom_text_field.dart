@@ -28,6 +28,7 @@ class CustomTextField extends StatelessWidget {
             style: const TextStyle(
               fontWeight: FontWeight.w500,
               fontSize: 16,
+              color: Color(0xFF1A237E),
             ),
           ),
           const SizedBox(height: 8),
@@ -36,8 +37,10 @@ class CustomTextField extends StatelessWidget {
             readOnly: readOnly,
             keyboardType: keyboardType,
             onTap: onTap,
+            style: TextStyle(color: Colors.black),
             decoration: InputDecoration(
               hintText: 'Digite aqui...',
+              hintStyle: TextStyle(color: Colors.grey),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
               ),

@@ -1,3 +1,4 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
 class LaborItem {
@@ -44,18 +45,33 @@ class _StepLaborState extends State<StepLabor> {
     'CAMINHÃO MUNCK',
   ];
 
-  // Listas de itens adicionados
+  final List<Color> barColors = [
+    Colors.orange,
+    Colors.blue,
+    Colors.green,
+    Colors.purple,
+    Colors.red,
+    Colors.teal,
+    Colors.amber,
+    Colors.indigo,
+    Colors.cyan,
+    Colors.pink,
+    Colors.lime,
+    Colors.brown,
+    Colors.deepOrange,
+    Colors.lightBlue,
+    Colors.deepPurple,
+  ];
+ 
   final List<LaborItem> maoDeObraSelecionada = [];
   final List<LaborItem> equipamentoSelecionado = [];
-
-  // Controllers temporários para adicionar novos itens
+ 
   String? maoDeObraEscolhido;
   final TextEditingController maoDeObraQtdController = TextEditingController();
 
   String? equipamentoEscolhido;
   final TextEditingController equipamentoQtdController = TextEditingController();
-
-  // Método para pegar dados completos para o PDF
+ 
   List<Map<String, dynamic>> getLaborData() {
     return [
       {
@@ -80,23 +96,23 @@ class _StepLaborState extends State<StepLabor> {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // Mão de obra
-        const Text('Mão de obra', style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16)),
+      children: [ 
+        const Text('Mão de Obra', style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16, color: Color(0xFF1A237E))),
         const SizedBox(height: 4),
         Row(
           children: [
             Expanded(
               flex: 3,
               child: DropdownButtonFormField<String>(
-                value: maoDeObraEscolhido,
+                initialValue: maoDeObraEscolhido,
+                isExpanded: true,
                 decoration: const InputDecoration(
                   border: OutlineInputBorder(),
                   contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
-                  hintText: 'Selecione a Mão de Obra',
+                  hintText: 'Selecione', 
                 ),
                 items: maoDeObraOptions
-                    .map((item) => DropdownMenuItem(value: item, child: Text(item)))
+                    .map((item) => DropdownMenuItem(value: item, child: Text(item, style: TextStyle(fontSize: 14, color: Colors.black),)))
                     .toList(),
                 onChanged: (val) => setState(() => maoDeObraEscolhido = val),
               ),
@@ -107,10 +123,13 @@ class _StepLaborState extends State<StepLabor> {
               child: TextFormField(
                 controller: maoDeObraQtdController,
                 keyboardType: TextInputType.number,
+                style: TextStyle(color: Colors.black),
                 decoration: const InputDecoration(
                   border: OutlineInputBorder(),
                   labelText: 'Qtd',
-                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                  isDense: true,
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                  contentPadding: EdgeInsets.symmetric(horizontal: 1, vertical: 16),
                 ),
               ),
             ),
@@ -134,8 +153,86 @@ class _StepLaborState extends State<StepLabor> {
             ),
           ],
         ),
-        const SizedBox(height: 8),
-        // Lista de itens adicionados
+        const SizedBox(height: 16),
+          if (maoDeObraSelecionada.isNotEmpty)
+            SizedBox(
+  height: 300,
+  child: Column(
+    children: [
+      Expanded(
+        child: BarChart(
+          BarChartData(
+            alignment: BarChartAlignment.spaceAround,
+            maxY: maoDeObraSelecionada
+                    .map((e) => e.quantidade.toDouble())
+                    .reduce((a, b) => a > b ? a : b) +
+                2,
+            barTouchData: BarTouchData(enabled: false),
+            titlesData: FlTitlesData(
+              show: true,
+              leftTitles: AxisTitles(
+                sideTitles: SideTitles(showTitles: true),
+              ),
+              bottomTitles: AxisTitles(
+                sideTitles: SideTitles(showTitles: false), // sem nomes no eixo X
+              ),
+            ),
+            gridData: FlGridData(show: true),
+            borderData: FlBorderData(show: false),
+            barGroups: maoDeObraSelecionada
+                .asMap()
+                .map<int, BarChartGroupData>((index, item) {
+                  return MapEntry(
+                    index,
+                    BarChartGroupData(
+                      x: index,
+                      barRods: [
+                        BarChartRodData(
+                          toY: item.quantidade.toDouble(),
+                          color: barColors[index % barColors.length],
+                          width: 18,
+                          borderRadius: BorderRadius.zero,
+                        ),
+                      ],
+                    ),
+                  );
+                })
+                .values
+                .toList(),
+          ),
+        ),
+      ),
+      const SizedBox(height: 8),
+      // Legenda
+      Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        children: maoDeObraSelecionada
+            .asMap()
+            .map((index, item) {
+              return MapEntry(
+                index,
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 12,
+                      height: 12,
+                      color: barColors[index % barColors.length],
+                    ),
+                    const SizedBox(width: 4),
+                    Text(item.nome, style: const TextStyle(fontSize: 10, color: Colors.black)),
+                  ],
+                ),
+              );
+            })
+            .values
+            .toList(),
+      ),
+    ],
+  ),
+),
+
         ...maoDeObraSelecionada.map((e) => Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       margin: const EdgeInsets.symmetric(vertical: 2),
@@ -149,14 +246,14 @@ class _StepLaborState extends State<StepLabor> {
             flex: 3,
             child: Text(
               e.nome,
-              style: const TextStyle(fontSize: 12),
+              style: const TextStyle(fontSize: 12, color: Colors.black),
             ),
           ),
           Expanded(
             flex: 1,
             child: Text(
               'Qtd: ${e.quantidade}',
-              style: const TextStyle(fontSize: 12),
+              style: const TextStyle(fontSize: 12, color: Colors.black),
               textAlign: TextAlign.center,
             ),
           ),
@@ -171,23 +268,23 @@ class _StepLaborState extends State<StepLabor> {
     )),
 
         const SizedBox(height: 12),
-
-        // Equipamento
-        const Text('Equipamento', style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16)),
+ 
+        const Text('Equipamento', style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16, color: Color(0xFF1A237E),),),
         const SizedBox(height: 4),
         Row(
           children: [
             Expanded(
               flex: 3,
               child: DropdownButtonFormField<String>(
-                value: equipamentoEscolhido,
+                initialValue: equipamentoEscolhido,
+                isExpanded: true,
                 decoration: const InputDecoration(
                   border: OutlineInputBorder(),
                   contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
-                  hintText: 'Selecione o Equipamento',
+                  hintText: 'Selecione',
                 ),
                 items: equipamentoOptions
-                    .map((item) => DropdownMenuItem(value: item, child: Text(item)))
+                    .map((item) => DropdownMenuItem(value: item, child: Text(item, style: TextStyle(color: Colors.black, fontSize: 14),),),)
                     .toList(),
                 onChanged: (val) => setState(() => equipamentoEscolhido = val),
               ),
@@ -198,10 +295,13 @@ class _StepLaborState extends State<StepLabor> {
               child: TextFormField(
                 controller: equipamentoQtdController,
                 keyboardType: TextInputType.number,
+                style: TextStyle(color: Colors.black),
                 decoration: const InputDecoration(
                   border: OutlineInputBorder(),
                   labelText: 'Qtd',
-                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                  isDense: true,
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                  contentPadding: EdgeInsets.symmetric(horizontal: 1, vertical: 16),
                 ),
               ),
             ),
@@ -225,41 +325,41 @@ class _StepLaborState extends State<StepLabor> {
             ),
           ],
         ),
-        const SizedBox(height: 8),
-        // Lista de itens adicionados
+        const SizedBox(height: 8), 
         ...equipamentoSelecionado.map((e) => Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-      margin: const EdgeInsets.symmetric(vertical: 2),
-      decoration: BoxDecoration(
-        color: Colors.grey[100],
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 3,
-            child: Text(
-              e.nome,
-              style: const TextStyle(fontSize: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+            margin: const EdgeInsets.symmetric(vertical: 2),
+            decoration: BoxDecoration(
+              color: Colors.grey[100],
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: Text(
+                    e.nome,
+                    style: const TextStyle(fontSize: 12, color: Colors.black),
+                  ),
+                ),
+                Expanded(
+                  flex: 1,
+                  child: Text(
+                    'Qtd: ${e.quantidade}',
+                    style: const TextStyle(fontSize: 12, color: Colors.black),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.close, size: 18, color: Colors.red),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  onPressed: () => setState(() => equipamentoSelecionado.remove(e)),
+                ),
+              ],
             ),
           ),
-          Expanded(
-            flex: 1,
-            child: Text(
-              'Qtd: ${e.quantidade}',
-              style: const TextStyle(fontSize: 12),
-              textAlign: TextAlign.center,
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.close, size: 18, color: Colors.red),
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-            onPressed: () => setState(() => equipamentoSelecionado.remove(e)),
-          ),
-        ],
-      ),
-    )),
+        ),
       ],
     );
   }

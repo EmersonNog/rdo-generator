@@ -21,16 +21,13 @@ class PeriodField extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final periodoText =
-        (dataInicio != null && dataFim != null) ? '${_formatDate(dataInicio)} à ${_formatDate(dataFim)}' : '';
-
+  Widget build(BuildContext context) { 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Text(
           '3. Período',
-          style: TextStyle(fontWeight: FontWeight.w500),
+          style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16, color: Color(0xFF1A237E),),
         ),
         const SizedBox(height: 8),
         Row(
@@ -48,11 +45,13 @@ class PeriodField extends StatelessWidget {
                 },
                 child: AbsorbPointer(
                   child: TextFormField(
+                    style: TextStyle(color: Colors.black),
                     decoration: InputDecoration(
                       labelText: 'Início',
+                      labelStyle: TextStyle(color: Colors.grey),
                       border: const OutlineInputBorder(),
                       suffixIcon: const Icon(Icons.calendar_today),
-                      hintText: dataInicio != null ? _formatDate(dataInicio) : 'Selecione a data',
+                      hintText: dataInicio != null ? _formatDate(dataInicio) : 'Selecione a data', 
                     ),
                     controller: TextEditingController(
                         text: dataInicio != null ? _formatDate(dataInicio) : ''),
@@ -74,8 +73,10 @@ class PeriodField extends StatelessWidget {
                 },
                 child: AbsorbPointer(
                   child: TextFormField(
+                    style: TextStyle(color: Colors.black),
                     decoration: InputDecoration(
                       labelText: 'Fim',
+                      labelStyle: TextStyle(color: Colors.grey),
                       border: const OutlineInputBorder(),
                       suffixIcon: const Icon(Icons.calendar_today),
                       hintText: dataFim != null ? _formatDate(dataFim) : 'Selecione a data',
@@ -87,15 +88,7 @@ class PeriodField extends StatelessWidget {
               ),
             ),
           ],
-        ),
-        if (periodoText.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              'Período selecionado: $periodoText',
-              style: const TextStyle(fontWeight: FontWeight.w500),
-            ),
-          ),
+        ), 
       ],
     );
   }

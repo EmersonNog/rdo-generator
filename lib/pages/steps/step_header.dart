@@ -48,7 +48,7 @@ class StepCabecalho extends StatelessWidget {
           onPickInicio: onPickInicio,
           onPickFim: onPickFim,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 20),
         CustomTextField(
           label: '4. Objeto',
           controller: objetoController,
